@@ -1,0 +1,31 @@
+# Public text check for the organization's public repos. An org ruleset runs this
+# file, at a pinned commit, on every pull request in those repos. It blocks a pull
+# request that adds internal details to a public repo; the rules are in
+# .github/actions/public-text/. Editing the title or body runs it again.
+name: Public text
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-text-${{ github.workflow_ref }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  public-text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Full history, so the pull request's own commits and changes can be read.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # "$/": the action comes from the same repo and commit as this file.
+      - name: Check what the pull request adds
+        uses: $/.github/actions/public-text

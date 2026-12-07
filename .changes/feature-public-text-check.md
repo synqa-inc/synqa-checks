@@ -1,0 +1,1 @@
+New public text check for public repos: it blocks a pull request that adds internal names, links to AI chats or project threads, AI attribution lines, internal decision record numbers or private network addresses, in its files, commit messages, title or body.
