@@ -6,8 +6,8 @@ import unittest
 
 import public_text as pt
 
-SECRET_NAME = "zz-internal-" + "example"
-HASHES = {pt.digest(SECRET_NAME), pt.digest("Zelda" + "person")}
+INTERNAL_NAME = "zz-internal-" + "example"
+HASHES = {pt.digest(INTERNAL_NAME), pt.digest("Zelda" + "person")}
 
 
 class Findings(unittest.TestCase):
@@ -39,12 +39,12 @@ class Findings(unittest.TestCase):
         self.assertEqual(self.check("8.8.8.8 and 172.32.0.1"), [])
 
     def test_hashed_names_block_in_any_case_and_inside_paths(self):
-        for text in (SECRET_NAME.upper(), f"see {SECRET_NAME}/README.md.", f"[{SECRET_NAME}](x)",
-                     "thanks " + "zelda" + "Person!", f"{SECRET_NAME}.git"):
+        for text in (INTERNAL_NAME.upper(), f"see {INTERNAL_NAME}/README.md.", f"[{INTERNAL_NAME}](x)",
+                     "thanks " + "zelda" + "Person!", f"{INTERNAL_NAME}.git"):
             self.assertTrue(self.check(text), text)
 
     def test_a_longer_word_containing_a_name_passes(self):
-        self.assertEqual(self.check(SECRET_NAME + "-2"), [])
+        self.assertEqual(self.check(INTERNAL_NAME + "-2"), [])
 
     def test_hash_file_loads(self):
         self.assertTrue(all(len(h) == 64 for h in pt.load_hashes()))
@@ -77,18 +77,18 @@ class InRepo(unittest.TestCase):
             os.chdir(cwd)
 
     def test_added_line_is_reported_with_its_line(self):
-        self.commit("a.txt", "hello\nsee " + SECRET_NAME + "\n", "docs: more")
+        self.commit("a.txt", "hello\nsee " + INTERNAL_NAME + "\n", "docs: more")
         self.assertEqual([(p, n) for p, n, _ in self.collect()], [("a.txt", 2)])
 
     def test_removed_line_is_not_reported(self):
-        self.commit("b.txt", SECRET_NAME + "\n", "add")
+        self.commit("b.txt", INTERNAL_NAME + "\n", "add")
         self.base = self.run_git("rev-parse", "HEAD").strip()
         self.commit("b.txt", "clean\n", "remove")
         self.assertEqual(self.collect(), [])
 
     def test_commit_message_title_and_body_are_checked(self):
         self.commit("c.txt", "ok\n", "fix: x\n\nClaude-" + "Session: https://claude" + ".ai/code/s")
-        problems = self.collect(title="fix " + SECRET_NAME, body="ADR" + "-1")
+        problems = self.collect(title="fix " + INTERNAL_NAME, body="ADR" + "-1")
         reasons = " ".join(r for _, _, r in problems)
         self.assertIn("commit", reasons)
         self.assertIn("title", reasons)
