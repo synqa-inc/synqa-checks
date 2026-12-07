@@ -10,12 +10,14 @@ if [ -n "$zizmor_bin" ]; then
   # The tests that run the real zizmor read ZIZMOR_BIN too.
   export ZIZMOR_BIN="$zizmor_bin"
   echo "Checking workflows with zizmor"
-  "$zizmor_bin" --offline .github/workflows .github/actions/safety/action.yml .github/actions/ai-review/action.yml
+  "$zizmor_bin" --offline .github/workflows .github/actions/safety/action.yml .github/actions/ai-review/action.yml .github/actions/public-text/action.yml
 else
   echo "UNAVAILABLE: zizmor is not installed, so the workflow check was skipped (CI runs it)"
 fi
 
 echo "Running the Synqa safety tests"
 python3 -m unittest discover -s .github/actions/safety -q
+echo "Running the public text tests"
+python3 -m unittest discover -s .github/actions/public-text -q
 echo "Running the AI review tests"
 python3 -m unittest discover -s .github/actions/ai-review -q

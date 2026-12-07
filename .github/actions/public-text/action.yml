@@ -1,0 +1,19 @@
+name: Public text check
+description: >
+  Blocks a pull request to a public repo that adds internal details: links to AI chats or project
+  threads, AI attribution lines, internal decision record numbers, private network addresses, or
+  internal names (kept only as hashes in blocked-hashes.txt). The rules are in public_text.py.
+
+runs:
+  using: composite
+  steps:
+    - name: Check what the pull request adds
+      shell: bash
+      # Untrusted text from the pull request reaches the script only through these variables.
+      env:
+        PUBLIC_TEXT_HOME: ${{ github.action_path }}
+        BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
+        PR_BODY: ${{ github.event.pull_request.body }}
+      run: python3 "$PUBLIC_TEXT_HOME/public_text.py"
