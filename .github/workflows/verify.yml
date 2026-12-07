@@ -1,0 +1,46 @@
+name: Verify
+
+# Checks this repo's workflow and action files and runs the Synqa safety tests.
+#
+# Trust model: this workflow runs the pull request's own scripts/check.sh by
+# design, because that is the change under test. It is safe because:
+# - it triggers on pull_request, never pull_request_target, so a pull request
+#   from a fork gets a read-only token and no secrets;
+# - the token is limited to contents: read, and checkout keeps no credentials;
+# - the repo setting requires a maintainer to approve workflow runs for every
+#   outside contributor before anything runs.
+# Keep all three if you change this file. Never add secrets to this workflow.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # Named build because the org's "CI must pass" ruleset requires a check with
+  # exactly that name.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to exact commits; Dependabot keeps them up to date.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # zizmor finds security mistakes in workflows, such as unpinned actions
+      # or script injection from pull request titles and branch names. The
+      # pinned version is downloaded here and used by scripts/check.sh.
+      - name: Download zizmor
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfL -o zizmor.tar.gz https://github.com/zizmorcore/zizmor/releases/download/v1.30.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "e65324f4430c2717591937edcec90ccbefaf14c174f8ec9415e03ca875b46e1a  zizmor.tar.gz" | sha256sum -c -
+          tar -xzf zizmor.tar.gz zizmor
+      # The one check command: zizmor on the workflow and action files, then
+      # the Synqa safety and AI review tests.
+      - name: Run the checks
+        env:
+          ZIZMOR_BIN: ${{ runner.temp }}/zizmor
+        run: sh scripts/check.sh
