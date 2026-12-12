@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   safety:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYNQA_RENTED_RUNNER == 'on' && github.event.repository.visibility != 'public' && (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository)) && 'ubicloud-standard-2' || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       # Pinned to an exact commit: this file runs in every repo. Full history,

@@ -1,0 +1,1 @@
+Secret scan and Synqa safety now run on a rented `ubicloud-standard-2` runner in private and internal repos while the org variable `SYNQA_RENTED_RUNNER` is `on`. Public repos and pull requests from forks stay on GitHub-hosted runners. Delete the variable to move them back.
