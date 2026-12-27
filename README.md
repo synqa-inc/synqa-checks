@@ -2,7 +2,7 @@
 
 Checks that GitHub runs on pull requests in synqa-inc repos, through organization rulesets:
 
-- [`.github/workflows/secret-scan.yml`](.github/workflows/secret-scan.yml): the **secret scan**. It looks for keys committed by accident in the pull request's commits, with gitleaks' standard rules.
+- [`.github/workflows/secret-scan.yml`](.github/workflows/secret-scan.yml): the **secret scan**. It looks for keys committed by accident in the pull request's commits, with gitleaks' standard rules and a few key shapes those miss (Supabase, Resend and Synqa keys written straight into a call or plain text).
 - [`.github/workflows/safety.yml`](.github/workflows/safety.yml): **Synqa safety**. It blocks a risk the pull request adds: a secret-bearing file, a dependency with a known high or critical vulnerability, a high-severity problem added to a workflow or action file, or a high-severity Semgrep finding (free `p/default` rules) added to the code it changes. The rules are in [`.github/actions/safety/`](.github/actions/safety/).
 
 - [`.github/workflows/public-text.yml`](.github/workflows/public-text.yml): the **public text check**, for public repos only. It blocks a pull request that adds internal details to a public repo: internal names, links to AI chats or project threads, AI attribution lines, internal decision record numbers or private network addresses. Internal names are kept only as SHA-256 hashes in [`.github/actions/public-text/blocked-hashes.txt`](.github/actions/public-text/blocked-hashes.txt), and that file says how to add one.
