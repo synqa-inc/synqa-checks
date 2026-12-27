@@ -18,6 +18,11 @@ on:
 permissions:
   contents: read
 
+# A new push cancels the older run of the same pull request, never a run on main.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # Named build because the org's "CI must pass" ruleset requires a check with
   # exactly that name.
