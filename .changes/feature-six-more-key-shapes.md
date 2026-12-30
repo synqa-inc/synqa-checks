@@ -1,0 +1,1 @@
+The secret scan also finds a database address with its password, OpenRouter and Vercel keys, Supabase scoped tokens, and Stripe webhook and Turnstile secrets. An address on the same machine, an example host, a variable or a stand-in such as `YOUR_PASSWORD` passes.
